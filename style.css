@@ -1,0 +1,105 @@
+:root{
+  --text:#fff7ed; --muted:#ffd7b0; --border:#3a2a1f;
+  --brand:#ff6a00; --brand2:#ff8c1a; --bg1:#3b2414; --bg2:#120d08;
+  --warn:#f59e0b; --danger:#ef4444; --round:16px;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;padding:20px;color:var(--text);
+  background:radial-gradient(1200px 600px at 10% -10%, var(--bg1) 0%, var(--bg2) 60%, #0a0705 100%);
+  font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;
+}
+.app-header{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+.logo{width:56px;height:56px;object-fit:contain}
+.titles h1{margin:0;font-size:26px;letter-spacing:.5px}
+.slogan{color:var(--muted);font-weight:700}
+
+.card{
+  background:linear-gradient(180deg,#20170f,#16100a);
+  border:1px solid var(--border); border-radius:var(--round); padding:16px; margin:14px 0;
+  box-shadow:0 12px 40px #0006 inset, 0 8px 30px #0003;
+}
+h2{margin:0 0 10px;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(180px,1fr));gap:12px}
+.grid.g-compact{grid-template-columns:repeat(6,minmax(150px,1fr))}
+label{display:flex;flex-direction:column;gap:6px;color:#ffd7b0b8}
+input,select{
+  padding:10px 12px;border-radius:12px;border:1px solid var(--border);
+  background:#120c07;color:#fff;outline:none;
+}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.btn{
+  background:#2a1c10;border:1px solid #51341e;color:#ffe9d6;padding:9px 14px;border-radius:12px;cursor:pointer;transition:.15s}
+.btn:hover{transform:translateY(-1px);border-color:var(--brand2)}
+.btn.primary{background:linear-gradient(135deg,var(--brand),var(--brand2)); border-color:#ff7a1a}
+.btn.warn{background:#3a2a07;border-color:#7a5a0a;color:#ffd391}
+.btn.danger{background:#3a0b0b;border-color:#7a1a1a;color:#ffb3b3}
+.status{align-self:center;color:#ffd7b0}
+.live{margin-top:12px;border-top:1px dashed var(--border);padding-top:12px}
+.live-value{font-size:56px;font-weight:900}
+.live-sub{color:#ffd7b0b8;margin:2px 0 10px}
+pre#log{background:#0c0805;border:1px solid var(--border);padding:10px;border-radius:12px;max-height:220px;overflow:auto;color:#ffd7b0;font-family:ui-monospace,Consolas,Menlo,monospace}
+
+.table-wrap{overflow:auto;border:1px solid var(--border);border-radius:12px}
+table{width:100%;border-collapse:separate;border-spacing:0}
+thead th{position:sticky;top:0;background:#2a1c10;border-bottom:1px solid var(--border);padding:10px;text-align:left;color:#ffd7b0}
+tbody td, tfoot td{padding:10px;border-bottom:1px solid #27190e}
+tbody tr:hover{background:#21160e}
+td.right{text-align:right}
+.row-between{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.search{max-width:360px}
+.app-footer{margin-top:18px;color:#ffb774;text-align:center;font-weight:700}
+
+/* ====== IN ẤN ====== */
+@page { size: A4; margin: 0mm; }
+@media print{
+  html, body{
+    margin:0 !important;
+    -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+  }
+  .card, header, footer, dialog, details{display:none !important}
+  #printArea,#printA4Area,#printBatchArea,#printBatchA4Area,#printSummaryArea{display:block !important}
+
+  /* Mỗi .a4 là một trang A4 – lưới 12 tem 4×6cm (3×4) */
+  .a4{
+    width:210mm; height:297mm; padding:8mm; box-sizing:border-box;
+    display:grid;
+    grid-template-columns: repeat(3, 60mm);
+    grid-auto-rows: 40mm;
+    gap:6mm 6mm; background:#fff; color:#000;
+    page-break-after: always; break-after: page;
+  }
+  .a4 .mini{
+    border:1px dashed #aaa; border-radius:5px; padding:3mm;
+    font:11px/1.15 "Segoe UI",Arial,sans-serif;
+  }
+  .a4 .mini .top{display:flex;gap:4mm;align-items:center;margin-bottom:2mm}
+  .a4 .mini img{width:12mm;height:12mm;object-fit:contain}
+  .a4 .mini h4{margin:0;font-size:12px}
+  .a4 .mini .row{display:flex;justify-content:space-between}
+  .a4 .mini .b{font-weight:700}
+  .a4 .mini.placeholder{border-color:#ddd;color:#999}
+  .a4 .mini.placeholder .muted{color:#aaa}
+
+  /* Tem đơn nếu in nối tiếp */
+  .label{
+    width:60mm !important; height:auto; padding:6mm; margin:6mm auto;
+    border:1px dashed #aaa; border-radius:6px; background:#fff; color:#000;
+    font:13px/1.25 "Segoe UI",Arial,sans-serif;
+  }
+
+  /* Bảng tổng kết A4 */
+  .summary{
+    width:210mm; min-height:297mm; padding:12mm; box-sizing:border-box; background:#fff; color:#000;
+    page-break-after: always; break-after: page;
+  }
+  .summary h2{margin:0 0 6mm; color:#ff6a00; text-align:center}
+  .summary table{width:100%; border-collapse:collapse; font:12px/1.25 "Segoe UI",Arial,sans-serif}
+  .summary th,.summary td{border:1px solid #bbb; padding:6px; text-align:center}
+  .summary th{background:#ff6a00; color:#fff}
+  .summary tfoot td{font-weight:700; background:#fff2e6}
+}
+
+/* Ẩn vùng in khi xem trên màn hình */
+#printArea,#printA4Area,#printBatchArea,#printBatchA4Area,#printSummaryArea{display:none}

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Phần mềm Cân – © NGUYỄN BÁ SÁNG</title>
+  <link rel="stylesheet" href="style.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <img src="logo.png" alt="Logo" class="logo" />
+    <div class="titles">
+      <h1>PHẦN MỀM CÂN SẢN XUẤT</h1>
+      <div class="slogan">© NGUYỄN BÁ SÁNG •</div>
+    </div>
+  </header>
+
+  <!-- 1) Kết nối -->
+  <section class="card">
+    <h2>1) Kết nối cân RS-232</h2>
+    <div class="grid g-compact">
+      <label>Baud <select id="baud"><option>9600</option><option>4800</option><option>19200</option></select></label>
+      <label>Data bits <select id="dataBits"><option>8</option><option>7</option></select></label>
+      <label>Parity <select id="parity"><option value="none">None</option><option value="even">Even</option><option value="odd">Odd</option></select></label>
+      <label>Stop bits <select id="stopBits"><option>1</option><option>2</option></select></label>
+      <div class="btn-row">
+        <button id="connect" class="btn primary">🔌 Kết nối</button>
+        <button id="disconnect" class="btn" disabled>⏏️ Ngắt</button>
+      </div>
+      <div class="status" id="status">Chưa kết nối</div>
+    </div>
+
+    <div class="live">
+      <div class="live-value"><span id="liveWeight">—</span> <span id="liveUnit">kg</span></div>
+      <div class="live-sub">Đang đọc dữ liệu…</div>
+      <div class="btn-row">
+        <button id="capGross" class="btn">Ghi Gross (TỔNG)</button>
+        <button id="capTare"  class="btn">Ghi Tare (BÌ)</button>
+      </div>
+    </div>
+
+    <details>
+      <summary>Nhật ký cổng Serial</summary>
+      <pre id="log"></pre>
+    </details>
+  </section>
+
+  <!-- 2) Nhập thông tin -->
+  <section class="card">
+    <h2>2) Nhập thông tin – Tự lưu & In</h2>
+    <div class="grid">
+      <label>Tên sản phẩm <input id="product" placeholder="Ví dụ: Cáp CAT3 26AWG" /></label>
+      <label>Gross (kg)   <input id="gross" type="number" step="0.001" min="0" /></label>
+      <label>Tare (kg)    <input id="tare"  type="number" step="0.001" min="0" /></label>
+      <label>Net (kg)     <input id="net"   type="number" step="0.001" min="0" readonly /></label>
+      <label>Tên người cân <input id="operator" placeholder="VD: Nguyễn Văn A" /></label>
+      <label>Ghi chú       <input id="note" placeholder="Mã lô / Ca / Máy ..." /></label>
+    </div>
+
+    <div class="grid g-compact">
+      <label>Tự LƯU khi có số cân (trừ bì) <input id="autoSaveOnData" type="checkbox" checked /></label>
+      <label>Tự IN sau khi lưu <input id="autoPrintOnSave" type="checkbox" /></label>
+      <label>Số lần / lô <input id="lotTarget" type="number" value="6" min="1" /></label>
+      <label>Tự tổng kết khi đủ lô <input id="autoFinalize" type="checkbox" checked /></label>
+      <div class="btn-row">
+        <button id="saveOnly"  class="btn">💾 Lưu</button>
+        <button id="savePrint" class="btn primary">🖨️ Lưu & In tem</button>
+        <button id="finalize"  class="btn warn">🧾 Tổng kết lô (tay)</button>
+        <button id="finalizePrintA4" class="btn primary">📄 Tổng kết lô & In tem A4 (4×6)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3) Danh sách -->
+  <section class="card">
+    <div class="row-between">
+      <h2>3) Danh sách cân</h2>
+      <input id="search" class="search" placeholder="Tìm theo tên SP / ghi chú / người cân…" />
+    </div>
+    <div class="table-wrap">
+      <table id="tbl">
+        <thead>
+          <tr>
+            <th style="width:36px;text-align:center"><input id="chkAll" type="checkbox" title="Chọn tất cả" /></th>
+            <th>#</th><th>Thời gian</th><th>Tên sản phẩm</th>
+            <th>Gross</th><th>Tare</th><th>Net</th>
+            <th>Lô</th><th>Người cân</th><th>Ghi chú</th><th>Thao tác</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+        <tfoot>
+          <tr>
+            <td></td>
+            <td colspan="3" class="right">TỔNG (bảng hiện):</td>
+            <td id="sumGross">0</td><td id="sumTare">0</td><td id="sumNet">0</td>
+            <td colspan="4"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div class="btn-row">
+      <button id="printSelected" class="btn">🖨️ In tem đã chọn</button>
+      <button id="printSelectedA4" class="btn primary">📄 In A4 (4×6, 12 tem/trang) đã chọn</button>
+
+      <label>Lọc SP khi xuất:
+        <select id="exportProductFilter">
+          <option value="__ALL__">Tất cả sản phẩm</option>
+        </select>
+      </label>
+      <button id="exportAll" class="btn">📤 Xuất Excel – Chi tiết (theo lọc)</button>
+      <button id="clearAll"  class="btn danger">🗑️ Xoá TẤT CẢ</button>
+    </div>
+  </section>
+
+  <!-- 4) Tổng hợp -->
+  <section class="card">
+    <h2>4) Tổng hợp theo TÊN SẢN PHẨM</h2>
+    <div class="table-wrap">
+      <table id="tblSum">
+        <thead><tr><th>Tên sản phẩm</th><th>Số dòng</th><th>Tổng NET (kg)</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="btn-row">
+      <button id="exportSum" class="btn">📤 Xuất Excel – Tổng hợp</button>
+      <button id="printSummaryAll" class="btn primary">🖨️ In tổng kết A4 (tất cả)</button>
+    </div>
+  </section>
+
+  <footer class="app-footer">© NGUYỄN BÁ SÁNG • 2025 • VIET HAN</footer>
+
+  <!-- Vùng in -->
+  <div id="printArea"></div>
+  <div id="printA4Area"></div>
+  <div id="printBatchArea"></div>
+  <div id="printBatchA4Area"></div>
+  <div id="printSummaryArea"></div>
+
+  <!-- Dialog sửa -->
+  <dialog id="editDlg">
+    <form method="dialog" class="dialog">
+      <h3>Chỉnh sửa lần cân</h3>
+      <input type="hidden" id="editId" />
+      <label>Tên sản phẩm <input id="editProduct" /></label>
+      <label>Gross (kg) <input id="editGross" type="number" step="0.001" /></label>
+      <label>Tare (kg)  <input id="editTare"  type="number" step="0.001" /></label>
+      <label>Net (kg)   <input id="editNet"   type="number" step="0.001" readonly /></label>
+      <label>Người cân   <input id="editOperator" /></label>
+      <label>Ghi chú     <input id="editNote" /></label>
+      <div class="btn-row">
+        <button class="btn" value="cancel">Hủy</button>
+        <button id="btnSaveEdit" class="btn primary" value="default">Lưu</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="script.js"></script>
+</body>
+</html>
